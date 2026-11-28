@@ -22,3 +22,18 @@ This specific repo has been _slightly_ modified to be compatible with DA's live 
 1. Start the AEM CLI: `aem up`.
 1. Open the `{repo}` folder in your favorite code editor and buil something.
 1. **Recommended:** Install common npm packages like linting and testing: `npm i`.
+
+## Guides Knowledge AI chatbot
+
+The chatbot is opt-in per page. In the page's DA metadata, set
+`guides-ai-widget-key` to the **unmasked, browser-approved widget key** from
+the Guides Knowledge AI widget embed settings. This value is public in the
+page HTML; never use a private answer API key or access-control signing key.
+Without a key, no widget request is made. Pages with the discovery-chat
+simulation do not load the widget, so their existing chat UI remains unchanged.
+
+In the widget settings, add each site origin (including preview origins) to
+**Allowed URLs**; Adobe states that the widget will not load without an
+allowed origin. The site's CSP must allow the loader script and iframe from
+`https://guidesai.adobe.io`. See Adobe's
+[chatbot widget documentation](https://guides.adobe.com/knowledge-ai/integrations/widget-integration.html).
