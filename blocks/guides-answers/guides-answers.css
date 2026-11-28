@@ -1,0 +1,36 @@
+.guides-answers-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.guides-answers-controls button {
+  margin: 0;
+  padding: 12px 20px;
+  border: 1px solid #c8d2ea;
+  border-radius: 24px;
+  background: #f3f6ff;
+  color: #173caa;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.guides-answers-controls button:first-child {
+  border-color: #2456e8;
+  background: #2456e8;
+  color: #fff;
+}
+
+.guides-answers-controls button:hover {
+  filter: brightness(0.94);
+}
+
+.guides-answers-controls button:focus-visible {
+  outline: 3px solid #111;
+  outline-offset: 3px;
+}
+
+.guides-answers-status:not(:empty) {
+  color: #9c2020;
+}

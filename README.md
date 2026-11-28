@@ -31,6 +31,9 @@ the Guides Knowledge AI widget embed settings. This value is public in the
 page HTML; never use a private answer API key or access-control signing key.
 Without a key, no widget request is made. Pages with the discovery-chat
 simulation do not load the widget, so their existing chat UI remains unchanged.
+To reuse the home page's public widget configuration on another page instead,
+set `guides-ai-widget-from-home` to `true` in that page's metadata. A page's own
+`guides-ai-widget-key`, when set, takes precedence.
 
 In the widget settings, add each site origin (including preview origins) to
 **Allowed URLs**; Adobe states that the widget will not load without an
