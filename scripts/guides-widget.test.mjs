@@ -6,7 +6,7 @@ globalThis.document = { querySelector: () => null };
 const { default: loadGuidesWidget } = await import('./guides-widget.js');
 
 function mockDocument(key, {
-  discoveryChat = false, existing = false, fail = false, fromHome = false,
+  discoveryChat = false, inlineChat = false, existing = false, fail = false, fromHome = false,
 } = {}) {
   const scripts = [];
   return {
@@ -23,7 +23,9 @@ function mockDocument(key, {
       },
     },
     querySelector(selector) {
-      if (selector === '.discovery-chat, #fb-widget-loader-root') return discoveryChat ? {} : null;
+      if (selector === '.discovery-chat, .guides-answers, #fb-widget-loader-root') {
+        return discoveryChat || inlineChat ? {} : null;
+      }
       if (selector.startsWith('script[src^=')) return existing || scripts.length ? {} : null;
       return null;
     },
@@ -103,6 +105,7 @@ test('does not request a widget without a usable key or alongside existing chat'
     for (const [key, options] of [
       ['', {}], ['fb_sk_****', {}], ['<masked>', {}],
       ['public-example-key', { discoveryChat: true }],
+      ['public-example-key', { inlineChat: true }],
       ['public-example-key', { existing: true }],
     ]) {
       globalThis.document = mockDocument(key, options);

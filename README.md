@@ -30,7 +30,7 @@ The chatbot is opt-in per page. In the page's DA metadata, set
 the Guides Knowledge AI widget embed settings. This value is public in the
 page HTML; never use a private answer API key or access-control signing key.
 Without a key, no widget request is made. Pages with the discovery-chat
-simulation do not load the widget, so their existing chat UI remains unchanged.
+simulation or the inline Guides chat block do not load the floating widget.
 To reuse the home page's public widget configuration on another page instead,
 set `guides-ai-widget-from-home` to `true` in that page's metadata. A page's own
 `guides-ai-widget-key`, when set, takes precedence.
@@ -40,3 +40,19 @@ In the widget settings, add each site origin (including preview origins) to
 allowed origin. The site's CSP must allow the loader script and iframe from
 `https://guidesai.adobe.io`. See Adobe's
 [chatbot widget documentation](https://guides.adobe.com/knowledge-ai/integrations/widget-integration.html).
+
+### Inline Guides chat
+
+The `guides-answers` block requires a separately deployed same-origin
+`POST /api/guides-ai/answer` proxy. It sends JSON with `question` and either
+`new_conversation: true` or `conversation_id`. The proxy returns JSON with a
+nonempty `answer`, a nonempty `conversation_id`, and an optional
+`final_document_list` array of references (`title` or `guid`, optionally
+`published_url`). Non-success responses must use an appropriate HTTP error
+status. The browser times out after 60 seconds and never sends credentials.
+
+The proxy must keep its approved Answer API credential server-side, validate
+requests, bound upstream execution, and apply appropriate abuse controls. It
+must not use the access-control HMAC signing secret as an API key. The proxy
+is not included here; the block cannot answer until it is deployed. The
+authored example questions are static and are not the deferred suggestions API.

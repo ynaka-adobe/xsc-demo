@@ -1,36 +1,112 @@
+.guides-answers-chat {
+  padding: 24px;
+  border: 1px solid #d5d9e3;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.guides-answers-heading {
+  margin: 0 0 16px;
+}
+
+.guides-answers-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.guides-answers-user,
+.guides-answers-answer {
+  max-width: 90%;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.guides-answers-user {
+  align-self: flex-end;
+  background: #2456e8;
+  color: #fff;
+}
+
+.guides-answers-answer {
+  align-self: flex-start;
+  background: #f3f5f9;
+}
+
+.guides-answers-answer > p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.guides-answers-answer h3 {
+  margin: 16px 0 4px;
+  font-size: 16px;
+}
+
+.guides-answers-answer ul {
+  margin: 0;
+}
+
+.guides-answers-status:not(:empty) {
+  margin: 12px 0;
+}
+
+.guides-answers-form label {
+  display: block;
+  font-weight: 700;
+}
+
+.guides-answers-form textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: 8px 0 12px;
+  padding: 12px;
+  border: 1px solid #858c9c;
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
 .guides-answers-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
 }
 
-.guides-answers-controls button {
+.guides-answers-examples {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.guides-answers-chat button {
   margin: 0;
-  padding: 12px 20px;
+  padding: 10px 16px;
   border: 1px solid #c8d2ea;
   border-radius: 24px;
   background: #f3f6ff;
   color: #173caa;
   font: inherit;
-  font-weight: 700;
   cursor: pointer;
 }
 
-.guides-answers-controls button:first-child {
+.guides-answers-chat .guides-answers-send {
   border-color: #2456e8;
   background: #2456e8;
   color: #fff;
 }
 
-.guides-answers-controls button:hover {
-  filter: brightness(0.94);
+.guides-answers-chat button:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 
-.guides-answers-controls button:focus-visible {
+.guides-answers-chat button:focus-visible,
+.guides-answers-chat textarea:focus-visible {
   outline: 3px solid #111;
   outline-offset: 3px;
-}
-
-.guides-answers-status:not(:empty) {
-  color: #9c2020;
 }

@@ -1,36 +1,131 @@
-export default function decorate(block) {
-  const rows = [...block.children];
-  const controls = document.createElement('div');
-  controls.className = 'guides-answers-controls';
-  const status = document.createElement('p');
-  status.className = 'guides-answers-status';
-  status.setAttribute('role', 'status');
+const endpoint = '/api/guides-ai/answer';
 
-  rows.forEach((row) => {
-    const [label, question] = row.children;
-    const text = label?.textContent.trim();
-    if (!text) return;
-    const prompt = question?.textContent.trim();
-    const button = document.createElement('button');
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+export async function requestAnswer(question, conversationId) {
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(conversationId
+      ? { question, conversation_id: conversationId }
+      : { question, new_conversation: true }),
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!response.ok) throw new Error('Answer request failed');
+  const data = await response.json();
+  if (typeof data.answer !== 'string' || !data.answer.trim()
+      || typeof data.conversation_id !== 'string' || !data.conversation_id.trim()
+      || (data.final_document_list != null && !Array.isArray(data.final_document_list))) {
+    throw new Error('Invalid answer response');
+  }
+  return data;
+}
+
+function appendReferences(message, documents) {
+  if (!documents?.length) return;
+  const items = el('ul');
+  documents.forEach((doc) => {
+    if (!doc || typeof doc !== 'object') return;
+    const title = typeof doc.title === 'string' && doc.title.trim()
+      ? doc.title : (typeof doc.guid === 'string' && doc.guid.trim()) || 'Document';
+    const item = el('li');
+    let url;
+    try {
+      if (typeof doc.published_url === 'string') url = new URL(doc.published_url);
+    } catch {
+      // Reference titles remain visible when a URL is invalid.
+    }
+    if (url && ['https:', 'http:'].includes(url.protocol)) {
+      const link = el('a', '', title);
+      link.href = url.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      item.append(link);
+    } else {
+      item.textContent = title;
+    }
+    items.append(item);
+  });
+  if (items.children.length) message.append(el('h3', '', 'References'), items);
+}
+
+export default function decorate(block) {
+  const examples = [...block.children].map((row) => ({
+    label: row.children[0]?.textContent.trim(),
+    question: row.children[1]?.textContent.trim(),
+  })).filter((row) => row.label && row.question);
+
+  const chat = el('section', 'guides-answers-chat');
+  chat.setAttribute('aria-label', 'Guides chat');
+  const heading = el('h3', 'guides-answers-heading', 'Ask about AEM Guides');
+  const messages = el('div', 'guides-answers-messages');
+  messages.setAttribute('aria-live', 'polite');
+  messages.setAttribute('aria-relevant', 'additions');
+  const status = el('p', 'guides-answers-status');
+  status.setAttribute('role', 'status');
+  const form = el('form', 'guides-answers-form');
+  const label = el('label', '', 'Your question');
+  const input = el('textarea');
+  input.rows = 2;
+  input.required = true;
+  input.placeholder = 'Ask a question about AEM Guides';
+  label.append(input);
+  const submit = el('button', 'guides-answers-send', 'Send');
+  submit.type = 'submit';
+  form.append(label, submit);
+  const controls = el('div', 'guides-answers-controls');
+  const buttons = [];
+  let conversationId;
+  let pending = false;
+
+  async function send(question) {
+    const text = question.trim();
+    if (!text || pending) return;
+    pending = true;
+    submit.disabled = true;
+    buttons.forEach((button) => { button.disabled = true; });
+    status.textContent = 'Finding an answer…';
+    const user = el('p', 'guides-answers-user', text);
+    messages.append(user);
+    input.value = '';
+    try {
+      const data = await requestAnswer(text, conversationId);
+      conversationId = data.conversation_id;
+      const answer = el('div', 'guides-answers-answer');
+      answer.append(el('p', '', data.answer));
+      appendReferences(answer, data.final_document_list);
+      messages.append(answer);
+      status.textContent = 'Answer received. Check important details against the sources.';
+    } catch (error) {
+      user.remove();
+      input.value = text;
+      status.textContent = error.name === 'TimeoutError'
+        ? 'The answer took too long. Please try again.'
+        : 'Could not get an answer. Please try again later.';
+    } finally {
+      pending = false;
+      submit.disabled = false;
+      buttons.forEach((button) => { button.disabled = false; });
+    }
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    send(input.value);
+  });
+  examples.forEach(({ label: text, question }) => {
+    const button = el('button', '', text);
     button.type = 'button';
-    button.textContent = text;
-    button.addEventListener('click', () => {
-      const root = document.getElementById('fb-widget-loader-root');
-      const launcher = root?.querySelector('.fb-launcher');
-      const frame = root?.querySelector('iframe');
-      const visible = (el) => el && getComputedStyle(el).display !== 'none';
-      if (!window.FlamebackWidget || (!visible(launcher) && !visible(frame))) {
-        status.textContent = 'Chat is not ready. Wait a moment, or check the widget settings.';
-        return;
-      }
-      status.textContent = '';
-      if (prompt) {
-        document.dispatchEvent(new CustomEvent('fb-widget-ask', { detail: { question: prompt } }));
-      } else {
-        window.FlamebackWidget.open();
-      }
-    });
+    button.addEventListener('click', () => send(question));
+    buttons.push(button);
     controls.append(button);
   });
-  block.replaceChildren(controls, status);
+  chat.append(heading, messages, status, form);
+  if (buttons.length) chat.append(el('p', 'guides-answers-examples', 'Example questions'), controls);
+  block.replaceChildren(chat);
 }

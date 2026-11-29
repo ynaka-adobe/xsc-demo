@@ -3,7 +3,7 @@ import { getMetadata, loadScript } from './aem.js';
 const loader = 'https://guidesai.adobe.io/widget/flameback-widget-loader.js';
 
 export default async function loadGuidesWidget() {
-  if (document.querySelector('.discovery-chat, #fb-widget-loader-root')
+  if (document.querySelector('.discovery-chat, .guides-answers, #fb-widget-loader-root')
       || document.querySelector(`script[src^="${loader}"]`)) return;
 
   let key = getMetadata('guides-ai-widget-key').trim();
