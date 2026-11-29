@@ -39,7 +39,7 @@ function closeOnFocusLost(e) {
 
 function openOnKeydown(e) {
   const focused = document.activeElement;
-  const isNavDrop = focused.className === 'nav-drop';
+  const isNavDrop = focused.classList.contains('nav-drop');
   if (isNavDrop && (e.code === 'Enter' || e.code === 'Space')) {
     const dropExpanded = focused.getAttribute('aria-expanded') === 'true';
     // eslint-disable-next-line no-use-before-define
@@ -50,6 +50,33 @@ function openOnKeydown(e) {
 
 function focusNavSection() {
   document.activeElement.addEventListener('keydown', openOnKeydown);
+}
+
+function groupBrandFeatureDemos(navSection) {
+  const label = navSection.querySelector(':scope > p');
+  if (label?.textContent.trim() !== 'Brand Visibility') return;
+  const group = [...navSection.querySelectorAll(':scope > ul > li.nav-group')]
+    .find((item) => item.querySelector(':scope > p')?.textContent.trim() === 'Feature demos');
+  const demos = group?.querySelector(':scope > ul');
+  if (!demos) return;
+
+  const columns = document.createElement('div');
+  columns.className = 'nav-feature-columns';
+  const aem = document.createElement('section');
+  const heading = document.createElement('p');
+  heading.className = 'nav-feature-heading';
+  heading.textContent = 'AEM';
+  aem.append(heading, demos);
+  const products = document.createElement('div');
+  ['Brand Visibility', 'Site Optimizer', 'Brand Concierge'].forEach((name) => {
+    const product = document.createElement('p');
+    product.className = 'nav-feature-heading';
+    product.textContent = name;
+    products.append(product);
+  });
+  columns.append(aem, products);
+  group.append(columns);
+  navSection.classList.add('nav-brand-visibility');
 }
 
 /**
@@ -214,6 +241,7 @@ export default async function decorate(block) {
         navSection.querySelector(':scope > ul').classList.add('nav-mega');
         groups.forEach((group) => group.classList.add('nav-group'));
       }
+      groupBrandFeatureDemos(navSection);
       navSection.addEventListener('click', (e) => {
         if (e.target.closest('.nav-group') && !e.target.closest('a')) return;
         if (isDesktop.matches) {
