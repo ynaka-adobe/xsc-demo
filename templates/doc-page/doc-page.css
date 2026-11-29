@@ -211,7 +211,8 @@
     grid-template-columns: 140px minmax(0, 1fr);
   }
 
-  .doc-page main .doc-layout.doc-layout-guides-answers {
+  .doc-page main .doc-layout.doc-layout-guides-answers,
+  .doc-page.feature-page main .doc-layout {
     max-width: none;
   }
 
@@ -242,6 +243,9 @@
 
 .doc-page main .doc-layout-guides-answers .default-content-wrapper > p,
 .doc-page main .doc-layout-guides-answers .default-content-wrapper > ul,
-.doc-page main .doc-layout-guides-answers .default-content-wrapper > ol {
+.doc-page main .doc-layout-guides-answers .default-content-wrapper > ol,
+.doc-page.feature-page main .default-content-wrapper > p,
+.doc-page.feature-page main .default-content-wrapper > ul,
+.doc-page.feature-page main .default-content-wrapper > ol {
   max-width: 80ch;
 }

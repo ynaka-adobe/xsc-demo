@@ -23,6 +23,13 @@ This specific repo has been _slightly_ modified to be compatible with DA's live 
 1. Open the `{repo}` folder in your favorite code editor and buil something.
 1. **Recommended:** Install common npm packages like linting and testing: `npm i`.
 
+## Full-width feature pages
+
+For a feature page using the `doc-page` template, set `Theme` to
+`feature-page` in DA metadata. The page uses the available browser width while
+keeping the existing navigation and readable prose widths. Other `doc-page`
+pages retain their normal layout.
+
 ## Guides Knowledge AI chatbot
 
 The chatbot is opt-in per page. In the page's DA metadata, set
