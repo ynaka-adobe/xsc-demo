@@ -37,9 +37,12 @@
   background: #f3f5f9;
 }
 
-.guides-answers-answer > p {
-  margin: 0;
-  white-space: pre-wrap;
+.guides-answers-answer > :first-child {
+  margin-top: 0;
+}
+
+.guides-answers-answer > :last-child {
+  margin-bottom: 0;
 }
 
 .guides-answers-answer h3 {
@@ -91,6 +94,9 @@
   background: #f3f6ff;
   color: #173caa;
   font: inherit;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 

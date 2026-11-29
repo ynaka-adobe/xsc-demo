@@ -90,6 +90,23 @@
   font-size: 16px;
 }
 
+.doc-page main .doc-sidenav-toggle {
+  margin: 0 0 16px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--dark-color);
+  font: inherit;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.doc-page main .doc-sidenav-toggle:focus-visible {
+  outline: 3px solid var(--dark-color);
+  outline-offset: 3px;
+}
+
 .doc-page main .doc-sidenav ul,
 .doc-page main .doc-toc ul {
   margin: 0;
@@ -157,6 +174,10 @@
     padding: 64px 40px 120px;
   }
 
+  .doc-page main .doc-layout.doc-sidenav-collapsed {
+    grid-template-columns: 90px minmax(0, 1fr);
+  }
+
   .doc-page main .doc-sidenav,
   .doc-page main .doc-toc {
     position: sticky;
@@ -171,6 +192,10 @@
   .doc-page main .doc-layout {
     grid-template-columns: 220px minmax(0, 1fr) 200px;
     gap: 64px;
+  }
+
+  .doc-page main .doc-layout.doc-sidenav-collapsed {
+    grid-template-columns: 90px minmax(0, 1fr) 200px;
   }
 
   .doc-page main .doc-toc {

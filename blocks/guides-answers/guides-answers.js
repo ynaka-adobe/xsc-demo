@@ -7,6 +7,61 @@ function el(tag, className, text) {
   return node;
 }
 
+function appendInline(parent, text) {
+  const tokens = /(\*\*[^*\n]+\*\*|(?<!\*)\*[^*\n]+\*(?!\*)|`[^`\n]+`|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g;
+  let end = 0;
+  [...text.matchAll(tokens)].forEach((match) => {
+    parent.append(document.createTextNode(text.slice(end, match.index)));
+    const token = match[0];
+    if (token.startsWith('**')) parent.append(el('strong', '', token.slice(2, -2)));
+    else if (token.startsWith('*')) parent.append(el('em', '', token.slice(1, -1)));
+    else if (token.startsWith('`')) parent.append(el('code', '', token.slice(1, -1)));
+    else {
+      const [, label, href] = token.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);
+      const link = el('a', '', label);
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      parent.append(link);
+    }
+    end = match.index + token.length;
+  });
+  parent.append(document.createTextNode(text.slice(end)));
+}
+
+export function appendAnswer(parent, text) {
+  let paragraph = [];
+  let list;
+  let listType;
+  const flushParagraph = () => {
+    if (!paragraph.length) return;
+    const p = el('p');
+    appendInline(p, paragraph.join(' '));
+    parent.append(p);
+    paragraph = [];
+  };
+  text.split(/\r?\n/).forEach((line) => {
+    const item = line.match(/^\s*(?:([-*])\s+|(\d+)[.)]\s+)(.+)$/);
+    if (item) {
+      flushParagraph();
+      const type = item[1] ? 'ul' : 'ol';
+      if (type !== listType) {
+        list = el(type);
+        parent.append(list);
+        listType = type;
+      }
+      const li = el('li');
+      appendInline(li, item[3]);
+      list.append(li);
+    } else {
+      listType = undefined;
+      if (line.trim()) paragraph.push(line.trim());
+      else flushParagraph();
+    }
+  });
+  flushParagraph();
+}
+
 export async function requestAnswer(question, conversationId) {
   const response = await fetch(endpoint, {
     method: 'POST',
@@ -97,7 +152,7 @@ export default function decorate(block) {
       const data = await requestAnswer(text, conversationId);
       conversationId = data.conversation_id;
       const answer = el('div', 'guides-answers-answer');
-      answer.append(el('p', '', data.answer));
+      appendAnswer(answer, data.answer);
       appendReferences(answer, data.final_document_list);
       messages.append(answer);
       status.textContent = 'Answer received. Check important details against the sources.';

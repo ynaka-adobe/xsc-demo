@@ -35,7 +35,26 @@ async function buildSideNav(aside) {
       list.append(el('li', {}, [link]));
     });
   });
-  aside.append(el('p', { class: 'doc-sidenav-title' }, [title?.textContent || '']), list);
+  const content = el('div', { id: 'doc-sidenav-content' }, [
+    el('p', { class: 'doc-sidenav-title' }, [title?.textContent || '']), list,
+  ]);
+  if (samePath('/aem-guides/enhanced-answers')) {
+    const toggle = el('button', {
+      type: 'button',
+      class: 'doc-sidenav-toggle',
+      'aria-controls': content.id,
+      'aria-expanded': 'true',
+    }, ['Hide section navigation']);
+    toggle.addEventListener('click', () => {
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      toggle.textContent = expanded ? 'Show section navigation' : 'Hide section navigation';
+      content.hidden = expanded;
+      aside.closest('.doc-layout').classList.toggle('doc-sidenav-collapsed', expanded);
+    });
+    aside.append(toggle);
+  }
+  aside.append(content);
 }
 
 /* Right menu: this page's h1/h2 headings, highlighted while scrolling. */
