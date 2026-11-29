@@ -35,26 +35,36 @@ async function buildSideNav(aside) {
       list.append(el('li', {}, [link]));
     });
   });
-  const content = el('div', { id: 'doc-sidenav-content' }, [
-    el('p', { class: 'doc-sidenav-title' }, [title?.textContent || '']), list,
-  ]);
   if (samePath('/aem-guides/enhanced-answers')) {
+    const content = el('div', { id: 'doc-sidenav-content' }, [list]);
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = '<rect x="3" y="4" width="18" height="16" rx="2"></rect>'
+      + '<path d="M8 4v16"></path><path class="doc-sidenav-toggle-arrow" d="M18 12h-7m0 0 3-3m-3 3 3 3"></path>';
     const toggle = el('button', {
       type: 'button',
       class: 'doc-sidenav-toggle',
       'aria-controls': content.id,
       'aria-expanded': 'true',
-    }, ['Hide section navigation']);
+      'aria-label': 'Hide section navigation',
+      title: 'Hide section navigation',
+    }, [icon]);
     toggle.addEventListener('click', () => {
       const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      const label = expanded ? 'Show section navigation' : 'Hide section navigation';
       toggle.setAttribute('aria-expanded', String(!expanded));
-      toggle.textContent = expanded ? 'Show section navigation' : 'Hide section navigation';
+      toggle.setAttribute('aria-label', label);
+      toggle.title = label;
       content.hidden = expanded;
       aside.closest('.doc-layout').classList.toggle('doc-sidenav-collapsed', expanded);
     });
-    aside.append(toggle);
+    aside.append(el('div', { class: 'doc-sidenav-header' }, [
+      el('p', { class: 'doc-sidenav-title' }, [title?.textContent || '']), toggle,
+    ]), content);
+  } else {
+    aside.append(el('p', { class: 'doc-sidenav-title' }, [title?.textContent || '']), list);
   }
-  aside.append(content);
 }
 
 /* Right menu: this page's h1/h2 headings, highlighted while scrolling. */
@@ -101,7 +111,9 @@ export default function decorate(main) {
   const body = el('div', { class: 'doc-body' }, [...main.children]);
   const sidenav = el('nav', { class: 'doc-sidenav', 'aria-label': 'Section' });
   const toc = el('aside', { class: 'doc-toc', 'aria-label': 'On this page' });
-  main.append(el('div', { class: 'doc-layout' }, [sidenav, body, toc]));
+  const layoutClass = samePath('/aem-guides/enhanced-answers')
+    ? 'doc-layout doc-layout-guides-answers' : 'doc-layout';
+  main.append(el('div', { class: layoutClass }, [sidenav, body, toc]));
   buildToc(toc, body);
   buildSideNav(sidenav);
 }

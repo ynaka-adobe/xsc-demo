@@ -90,16 +90,45 @@
   font-size: 16px;
 }
 
+.doc-page main .doc-sidenav-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
 .doc-page main .doc-sidenav-toggle {
-  margin: 0 0 16px;
-  padding: 8px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  background: var(--color-surface);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: #eee;
   color: var(--dark-color);
-  font: inherit;
-  white-space: normal;
   cursor: pointer;
+}
+
+.doc-page main .doc-sidenav-toggle svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.doc-page main .doc-sidenav-toggle-arrow {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.doc-page main .doc-sidenav-toggle[aria-expanded='false'] .doc-sidenav-toggle-arrow {
+  transform: scaleX(-1);
 }
 
 .doc-page main .doc-sidenav-toggle:focus-visible {
@@ -117,6 +146,10 @@
 .doc-page main .doc-sidenav-title {
   margin: 0 0 12px;
   font-weight: 700;
+}
+
+.doc-page main .doc-sidenav-header .doc-sidenav-title {
+  margin: 0;
 }
 
 .doc-page main .doc-sidenav-group {
@@ -175,7 +208,11 @@
   }
 
   .doc-page main .doc-layout.doc-sidenav-collapsed {
-    grid-template-columns: 90px minmax(0, 1fr);
+    grid-template-columns: 140px minmax(0, 1fr);
+  }
+
+  .doc-page main .doc-layout.doc-layout-guides-answers {
+    max-width: none;
   }
 
   .doc-page main .doc-sidenav,
@@ -195,10 +232,16 @@
   }
 
   .doc-page main .doc-layout.doc-sidenav-collapsed {
-    grid-template-columns: 90px minmax(0, 1fr) 200px;
+    grid-template-columns: 140px minmax(0, 1fr) 200px;
   }
 
   .doc-page main .doc-toc {
     display: block;
   }
+}
+
+.doc-page main .doc-layout-guides-answers .default-content-wrapper > p,
+.doc-page main .doc-layout-guides-answers .default-content-wrapper > ul,
+.doc-page main .doc-layout-guides-answers .default-content-wrapper > ol {
+  max-width: 80ch;
 }
