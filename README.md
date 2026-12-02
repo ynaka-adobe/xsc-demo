@@ -30,6 +30,15 @@ For a feature page using the `doc-page` template, set `Theme` to
 keeping the existing navigation and readable prose widths. Other `doc-page`
 pages retain their normal layout.
 
+## Discovery simulations
+
+The `discovery-search` and `discovery-chat` audience rows accept either a
+SureSmile-relative landing path or an absolute customer URL. External URLs
+are used without SureSmile demo parameters. In `discovery-chat`, optional
+`heading` and `cta` rows customize the product-list heading and featured
+button text; omitted rows retain the SureSmile defaults. These are illustrative
+simulations, not live search results or chatbot responses.
+
 ## Guides Knowledge AI chatbot
 
 The chatbot is opt-in per page. In the page's DA metadata, set

@@ -11,11 +11,13 @@ function el(tag, className, content) {
   return node;
 }
 
-/** The SureSmile landing page for an audience, tagged so SureSmile analytics knows the channel. */
+/** Tag SureSmile links for analytics without adding demo parameters to external sites. */
 export function landingUrl(path, audience, source) {
   const url = new URL(path, SURESMILE);
-  url.searchParams.set('demo_audience', audience);
-  url.searchParams.set('demo_source', source);
+  if (url.origin === SURESMILE) {
+    url.searchParams.set('demo_audience', audience);
+    url.searchParams.set('demo_source', source);
+  }
   return url.toString();
 }
 
@@ -26,7 +28,7 @@ function readRows(block) {
   });
 }
 
-function productCard(cells, featured, href) {
+function productCard(cells, featured, href, ctaLabel) {
   const [name, maker, list, link, media] = cells;
   const card = el('li', `discovery-chat-product${featured ? ' featured' : ''}`);
   const image = media?.querySelector('img');
@@ -44,7 +46,7 @@ function productCard(cells, featured, href) {
   body.append(title, el('p', 'discovery-chat-maker', `Manufacturer: ${text(maker)}`));
   if (list?.querySelector('ul')) body.append(list.querySelector('ul').cloneNode(true));
   if (featured) {
-    const cta = el('a', 'button', 'Explore SureSmile');
+    const cta = el('a', 'button', ctaLabel);
     cta.href = href;
     body.append(cta);
   }
@@ -54,8 +56,9 @@ function productCard(cells, featured, href) {
 
 /**
  * ChatGPT-style simulated conversation. One audience is shown at a time (?audience=endodontic).
- * Rows (first cell is the label): back | audience | product | featured.
- *  audience: id, label, question, answer, landing path on the SureSmile site.
+ * Rows (first cell is the label): back | audience | product | featured | heading | cta.
+ *  audience: id, label, question, answer, landing path or absolute URL.
+ *  heading and cta: optional text overriding the SureSmile defaults.
  */
 export default function decorate(block) {
   const rows = readRows(block);
@@ -67,6 +70,10 @@ export default function decorate(block) {
   const [id, , question, answer, landing] = chosen.cells;
   const audience = text(id).toLowerCase();
   const back = rows.find((row) => row.kind === 'back')?.cells[0]?.querySelector('a');
+  const heading = text(rows.find((row) => row.kind === 'heading')?.cells[0])
+    || 'Clear aligner offerings to explore';
+  const ctaLabel = text(rows.find((row) => row.kind === 'cta')?.cells[0])
+    || 'Explore SureSmile';
 
   const shell = el('div', 'discovery-chat-shell');
   const bar = el('div', 'discovery-chat-bar');
@@ -80,11 +87,12 @@ export default function decorate(block) {
   thread.append(el('div', 'discovery-chat-user', text(question)));
   const reply = el('div', 'discovery-chat-reply');
   reply.append(el('p', null, text(answer)));
-  reply.append(el('h2', null, 'Clear aligner offerings to explore'));
+  reply.append(el('h2', null, heading));
   const list = el('ol', 'discovery-chat-products');
   const href = landingUrl(text(landing) || '/en-us/', audience, 'chatgpt');
   rows.filter((row) => row.kind === 'product' || row.kind === 'featured').forEach((row) => {
-    list.append(productCard(row.cells, row.kind === 'featured', row.kind === 'featured' ? href : null));
+    const featured = row.kind === 'featured';
+    list.append(productCard(row.cells, featured, featured ? href : null, ctaLabel));
   });
   reply.append(list);
   thread.append(reply);

@@ -13,8 +13,10 @@ function el(tag, className, content) {
 
 function landingUrl(path, audience) {
   const url = new URL(path, SURESMILE);
-  url.searchParams.set('demo_audience', audience);
-  url.searchParams.set('demo_source', 'seo');
+  if (url.origin === SURESMILE) {
+    url.searchParams.set('demo_audience', audience);
+    url.searchParams.set('demo_source', 'seo');
+  }
   return url.toString();
 }
 
@@ -44,7 +46,7 @@ function resultItem({
 /**
  * Google-style simulated search results. One audience is shown at a time (?audience=implants).
  * Rows (first cell is the label): back | audience | featured | result.
- *  audience: id, label, query, AI overview text, landing path on the SureSmile site.
+ *  audience: id, label, query, AI overview text, landing path or absolute URL.
  *  featured: organization, title, description, (unused link cell), image.
  *  result: organization, title, description, link.
  */
