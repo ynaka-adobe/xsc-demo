@@ -84,10 +84,12 @@ export default function decorate(block) {
     bar.append(link);
   }
   const thread = el('div', 'discovery-chat-thread');
-  thread.append(el('div', 'discovery-chat-user', text(question)));
+  const user = el('div', 'discovery-chat-user', text(question));
+  thread.append(user);
   const reply = el('div', 'discovery-chat-reply');
-  reply.append(el('p', null, text(answer)));
-  reply.append(el('h2', null, heading));
+  const answerText = el('p', null, text(answer));
+  const resourcesHeading = el('h2', null, heading);
+  reply.append(answerText, resourcesHeading);
   const list = el('ol', 'discovery-chat-products');
   const href = landingUrl(text(landing) || '/en-us/', audience, 'chatgpt');
   rows.filter((row) => row.kind === 'product' || row.kind === 'featured').forEach((row) => {
@@ -95,10 +97,57 @@ export default function decorate(block) {
     list.append(productCard(row.cells, featured, featured ? href : null, ctaLabel));
   });
   reply.append(list);
+  const winnebagoChat = window.location.pathname?.replace(/\/$/, '') === '/customer-demo/winnebago/chatgpt'
+    && audience === 'existing-owner';
+  const animate = winnebagoChat && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let thinking;
+  if (animate) {
+    thinking = el('div', 'discovery-chat-thinking', 'Thinking');
+    thinking.setAttribute('role', 'status');
+    const dots = el('span', 'discovery-chat-thinking-dots');
+    dots.setAttribute('aria-hidden', 'true');
+    dots.append(el('span'), el('span'), el('span'));
+    thinking.append(dots);
+    thinking.hidden = true;
+    thread.append(thinking);
+    thread.className += ' is-animated';
+  }
   thread.append(reply);
   const input = el('div', 'discovery-chat-input', 'Ask ChatGPT');
   input.setAttribute('aria-hidden', 'true');
   shell.append(bar, thread, input);
   shell.append(el('p', 'discovery-chat-note', 'Illustrative simulation only. Not a live ChatGPT response. No OpenAI endorsement.'));
   block.replaceChildren(shell);
+
+  if (animate) {
+    const prompt = text(question);
+    const response = text(answer);
+    user.textContent = '';
+    user.hidden = true;
+    reply.hidden = true;
+    resourcesHeading.hidden = true;
+    list.hidden = true;
+    const started = Date.now();
+    const answerStart = 650 + Math.max(0, prompt.length - 1) * 25 + 1500;
+    const render = () => {
+      const elapsed = Date.now() - started;
+      const typedCharacters = Math.max(0, Math.floor((elapsed - 650) / 25) + 1);
+      const promptLength = Math.min(prompt.length, typedCharacters);
+      user.hidden = promptLength === 0;
+      const promptText = prompt.slice(0, promptLength);
+      if (user.textContent !== promptText) user.textContent = promptText;
+      thinking.hidden = promptLength < prompt.length || elapsed >= answerStart;
+      const answerLength = elapsed < answerStart
+        ? 0 : Math.min(response.length, (Math.floor((elapsed - answerStart) / 75) + 1) * 8);
+      reply.hidden = elapsed < answerStart;
+      if (answerLength) {
+        const partialAnswer = response.slice(0, answerLength);
+        if (answerText.textContent !== partialAnswer) answerText.textContent = partialAnswer;
+      }
+      resourcesHeading.hidden = answerLength < response.length;
+      list.hidden = answerLength < response.length;
+      if (elapsed < answerStart || answerLength < response.length) window.setTimeout(render, 25);
+    };
+    window.setTimeout(render, 650);
+  }
 }

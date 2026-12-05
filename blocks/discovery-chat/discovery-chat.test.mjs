@@ -72,3 +72,90 @@ test('renders custom RV labels and links while retaining SureSmile defaults', ()
     globalThis.window = originalWindow;
   }
 });
+
+test('Winnebago owner chat types, thinks, then streams the answer before resources', () => {
+  const originalDocument = globalThis.document;
+  const originalWindow = globalThis.window;
+  const originalNow = Date.now;
+  let now = 0;
+  Date.now = () => now;
+  const timers = [];
+  globalThis.document = { createElement: (tag) => node(tag) };
+  globalThis.window = {
+    location: { pathname: '/customer-demo/winnebago/chatgpt', search: '?audience=existing-owner' },
+    matchMedia: () => ({ matches: false }),
+    setTimeout: (callback, delay) => timers.push({ callback, delay }),
+  };
+  const prompt = 'I already own a Winnebago. Can I add Winnebago Connect to my RV, and how can I check if my model supports it?';
+  const answer = 'Compatibility depends on your specific RV and its equipment.';
+  try {
+    const chat = block([
+      ['audience', 'existing-owner', 'Owner', prompt, answer, 'https://winnebago.xsc.demo.adobe.com/'],
+      ['featured', 'Winnebago Connect', 'Winnebago'],
+    ]);
+    decorateChat(chat);
+    const [, thread] = chat.children[0].children;
+    const [user, thinking, reply] = thread.children;
+    const [answerNode, heading, resources] = reply.children;
+    assert.ok(user.hidden && thinking.hidden && reply.hidden);
+    assert.equal(timers[0].delay, 650);
+    now += timers[0].delay;
+    timers.shift().callback();
+    assert.equal(user.textContent, 'I');
+    assert.ok(thinking.hidden && reply.hidden);
+    while (user.textContent !== prompt) {
+      now += timers[0].delay;
+      timers.shift().callback();
+    }
+    assert.equal(thinking.hidden, false);
+    assert.equal(reply.hidden, true);
+    now += 1500;
+    timers.shift().callback();
+    assert.ok(thinking.hidden && !reply.hidden && heading.hidden && resources.hidden);
+    assert.equal(answerNode.textContent, answer.slice(0, 8));
+    while (timers.length) {
+      now += timers[0].delay;
+      timers.shift().callback();
+    }
+    assert.equal(answerNode.textContent, answer);
+    assert.equal(heading.hidden, false);
+    assert.equal(resources.hidden, false);
+    assert.equal(descendants(resources).find((n) => n.textContent === 'Explore SureSmile').href,
+      'https://winnebago.xsc.demo.adobe.com/');
+  } finally {
+    globalThis.document = originalDocument;
+    globalThis.window = originalWindow;
+    Date.now = originalNow;
+  }
+});
+
+test('reduced motion and other chat demos show complete content immediately', () => {
+  const originalDocument = globalThis.document;
+  const originalWindow = globalThis.window;
+  globalThis.document = { createElement: (tag) => node(tag) };
+  try {
+    [
+      ['/customer-demo/winnebago/chatgpt', true],
+      ['/customer-demo/grand-design-rv/chatgpt', false],
+    ].forEach(([pathname, reduced]) => {
+      const timers = [];
+      globalThis.window = {
+        location: { pathname, search: '?audience=existing-owner' },
+        matchMedia: () => ({ matches: reduced }),
+        setTimeout: (callback) => timers.push(callback),
+      };
+      const chat = block([
+        ['audience', 'existing-owner', 'Owner', 'Question?', 'Answer.', 'https://winnebago.xsc.demo.adobe.com/'],
+      ]);
+      decorateChat(chat);
+      const [, thread] = chat.children[0].children;
+      const [user, reply] = thread.children;
+      assert.equal(user.textContent, 'Question?');
+      assert.equal(reply.children[0].textContent, 'Answer.');
+      assert.equal(timers.length, 0);
+    });
+  } finally {
+    globalThis.document = originalDocument;
+    globalThis.window = originalWindow;
+  }
+});
