@@ -67,7 +67,8 @@ export default function decorate(block) {
 
   const shell = el('div', 'discovery-search-shell');
   const top = el('div', 'discovery-search-top');
-  top.append(el('span', 'discovery-search-logo', 'Search'), el('div', 'discovery-search-box', text(query)));
+  const searchBox = el('div', 'discovery-search-box', text(query));
+  top.append(el('span', 'discovery-search-logo', 'Search'), searchBox);
   if (back) {
     const link = el('a', 'discovery-search-back', back.textContent);
     link.href = back.getAttribute('href');
@@ -103,4 +104,27 @@ export default function decorate(block) {
   shell.append(top, tabs, ai, list);
   shell.append(el('p', 'discovery-search-note', 'Illustrative simulation only. Not a live search result. No Google endorsement.'));
   block.replaceChildren(shell);
+
+  const winnebagoSearch = window.location.pathname?.replace(/\/$/, '') === '/customer-demo/winnebago/search'
+    && audience === 'new-shopper';
+  if (winnebagoSearch) shell.classList.add('winnebago-search');
+  const animate = winnebagoSearch && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (animate) {
+    const phrase = text(query);
+    searchBox.textContent = '';
+    [tabs, ai, list].forEach((element) => { element.hidden = true; });
+    let index = 0;
+    const type = () => {
+      index += 1;
+      searchBox.textContent = phrase.slice(0, index);
+      if (index < phrase.length) {
+        window.setTimeout(type, 65);
+      } else {
+        window.setTimeout(() => {
+          [tabs, ai, list].forEach((element) => { element.hidden = false; });
+        }, 450);
+      }
+    };
+    window.setTimeout(type, 650);
+  }
 }

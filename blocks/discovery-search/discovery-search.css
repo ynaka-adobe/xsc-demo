@@ -27,6 +27,11 @@
   font-size: 16px;
 }
 
+.discovery-search .winnebago-search .discovery-search-box {
+  min-width: 0;
+  min-height: 1.2em;
+}
+
 .discovery-search .discovery-search-back {
   font-size: 14px;
   white-space: nowrap;
@@ -39,6 +44,10 @@
   border-bottom: 1px solid #ebebeb;
   color: #5f6368;
   font-size: 14px;
+}
+
+.discovery-search .discovery-search-tabs[hidden] {
+  display: none;
 }
 
 .discovery-search .discovery-search-tabs span {
@@ -135,4 +144,21 @@
 .discovery-search .discovery-search-note {
   color: #6b6b6b;
   font-size: 12px;
+}
+
+@media (width < 600px) {
+  .discovery-search .winnebago-search .discovery-search-top {
+    flex-wrap: wrap;
+  }
+
+  .discovery-search .winnebago-search .discovery-search-back {
+    order: 1;
+    margin-left: auto;
+  }
+
+  .discovery-search .winnebago-search .discovery-search-box {
+    box-sizing: border-box;
+    order: 2;
+    flex-basis: 100%;
+  }
 }
