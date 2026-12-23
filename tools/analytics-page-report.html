@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Read-only Adobe Analytics report for the current authored page.">
+    <title>Adobe Analytics — Page report</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/tools/analytics-page-report/analytics-page-report.css">
+    <script type="module" src="/tools/analytics-page-report/analytics-page-report.js"></script>
+  </head>
+  <body>
+    <main class="report-app">
+      <header class="report-header">
+        <h1>Adobe Analytics</h1>
+        <p class="report-subtitle">Read-only page performance from the last 30 report-suite days.</p>
+      </header>
+
+      <section class="page-context" aria-labelledby="page-heading">
+        <h2 id="page-heading">Authored page</h2>
+        <code id="page-name">Resolving page context…</code>
+      </section>
+
+      <p id="report-status" role="status" aria-live="polite">Waiting for the Experience Workspace session…</p>
+
+      <section id="report-content" hidden aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Last 30 days <span class="report-period-note">(including today, report-suite timezone)</span></h2>
+        <div id="metric-cards" class="metric-cards"></div>
+        <section class="trend-section" aria-labelledby="trend-heading">
+          <h3 id="trend-heading">Daily trend</h3>
+          <p class="chart-caption">Page views by day</p>
+          <div id="pageview-trend" class="pageview-trend" role="img" aria-label="Daily page views over the selected period"></div>
+          <p id="trend-empty" class="trend-empty" hidden></p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Page views</th>
+                  <th scope="col">Visits</th>
+                  <th scope="col">Unique visitors</th>
+                </tr>
+              </thead>
+              <tbody id="daily-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
