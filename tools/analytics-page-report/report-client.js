@@ -134,17 +134,20 @@ export function parsePageReportResponse(response) {
 
 function errorDetail(payload) {
   const message = [
-    payload?.message,
+    payload?.errorDescription,
     payload?.error_description,
+    payload?.message,
     typeof payload?.error === 'string' ? payload.error : '',
   ].find((value) => typeof value === 'string' && value.trim());
   if (!message) return '';
-  return message
+  const code = typeof payload?.errorCode === 'string' ? payload.errorCode.trim() : '';
+  const detail = message
     .trim()
     .replace(/\bBearer\s+\S+/gi, 'Bearer [redacted]')
     .replace(/\b(access[_ -]?token|client[_ -]?secret|api[_ -]?key)\s*[:=]\s*\S+/gi, '$1=[redacted]')
     .replace(/\s+/g, ' ')
     .slice(0, 240);
+  return `${code ? `${code}: ` : ''}${detail}`;
 }
 
 function ensureResponse(response, operation, payload) {

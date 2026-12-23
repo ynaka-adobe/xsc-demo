@@ -169,3 +169,34 @@ test('shows bounded, sanitized Adobe API details for non-authentication errors',
       && !error.message.includes('hidden'),
   );
 });
+
+test('reads Adobe Analytics camelCase error details without exposing credential values', async () => {
+  const fetchImpl = async (url) => {
+    if (url.endsWith('/discovery/me')) {
+      return jsonResponse({
+        imsOrgs: [{
+          imsOrgId: 'synthetic@AdobeOrg',
+          companies: [{ globalCompanyId: 'synthetic-company' }],
+        }],
+      });
+    }
+    return jsonResponse({
+      errorCode: 'invalid_json',
+      errorDescription: 'Invalid report JSON: Authorization: Bearer abc123 client_secret=hidden',
+      errorId: 'synthetic-error-id',
+    }, 400);
+  };
+  await assert.rejects(
+    fetchPageReport({
+      clientId: 'public-client-id',
+      accessToken: 'synthetic-token',
+      pageName: '/page',
+      fetchImpl,
+    }),
+    (error) => error.message.includes('HTTP 400: invalid_json: Invalid report JSON:')
+      && error.message.includes('Bearer [redacted]')
+      && error.message.includes('client_secret=[redacted]')
+      && !error.message.includes('abc123')
+      && !error.message.includes('hidden'),
+  );
+});
