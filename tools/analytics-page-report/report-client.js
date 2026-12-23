@@ -40,21 +40,21 @@ export function buildPageReportPayload({ reportSuiteId = REPORT_SUITE_ID, pageNa
     throw new TypeError('A mapped Analytics pageName is required.');
   }
 
-  const metricFilters = METRICS.map((metric, index) => ({
-    id: String(index),
+  const metricFilters = [{
+    id: 'page',
     type: 'breakdown',
     dimension: PAGE_NAME_DIMENSION,
     itemValue: pageName,
-  }));
+  }];
   return {
     rsid: reportSuiteId,
     globalFilters: [{ type: 'dateRange', dateRange: REPORT_DATE_RANGE }],
     dimension: DAY_DIMENSION,
     metricContainer: {
-      metrics: METRICS.map((metric, index) => ({
+      metrics: METRICS.map((metric) => ({
         columnId: metric.columnId,
         id: metric.id,
-        filters: [String(index)],
+        filters: ['page'],
       })),
       metricFilters,
     },

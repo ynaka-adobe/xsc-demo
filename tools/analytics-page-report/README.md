@@ -45,6 +45,11 @@ path, with optional exact source-path overrides in `pageNameMap`. It does not
 infer names from page titles or include query parameters. Review overrides
 against the published route conventions before connecting the panel.
 
+For xsc-demo, `pageNameMap` explicitly maps the authored homepage `/index` to
+the collected pathname `/`. This does not rewrite nested `/index` pages.
+All three metrics reference one shared exact `variables/page` breakdown filter;
+the panel never removes that filter to substitute site-wide totals.
+
 ## Local test
 
 Run the request-contract and response-parser tests with:

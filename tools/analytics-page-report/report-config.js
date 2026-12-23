@@ -5,5 +5,5 @@ export const REPORT_CONFIG = Object.freeze({
   clientId: 'b240968a2aba4baf840e53800f75b32f',
   organizationId: '',
   globalCompanyId: '',
-  pageNameMap: Object.freeze({}),
+  pageNameMap: Object.freeze({ '/index': '/' }),
 });

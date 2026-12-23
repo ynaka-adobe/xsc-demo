@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { REPORT_CONFIG } from './report-config.js';
 import {
   buildPageReportPayload,
   decodeDayItemId,
@@ -34,6 +35,16 @@ test('maps the DA authored path to the exact Analytics pageName with optional ov
   assert.throws(() => resolvePageName('/demos/../other'), /mapped safely/);
 });
 
+test('maps the authored homepage to its collected root pageName without rewriting other pages', () => {
+  for (const path of ['index', '/index', '/']) {
+    assert.equal(resolvePageName(path, REPORT_CONFIG.pageNameMap), '/');
+  }
+  for (const path of ['/demos/visitor-profile-personalization', '/demos/index']) {
+    assert.equal(resolvePageName(path, REPORT_CONFIG.pageNameMap), path);
+  }
+  assert.equal(resolvePageName('/index', { '/index': '/custom-home' }), '/custom-home');
+});
+
 test('builds a report-suite-scoped 30-day daily request with an exact pageName breakdown', () => {
   const body = buildPageReportPayload({ pageName: '/demos/page-one' });
   assert.equal(body.rsid, 'acsmarketingxsc-demo');
@@ -44,9 +55,15 @@ test('builds a report-suite-scoped 30-day daily request with an exact pageName b
     'metrics/visits',
     'metrics/visitors',
   ]);
-  assert.ok(body.metricContainer.metricFilters.every(
-    (filter) => filter.dimension === 'variables/page' && filter.itemValue === '/demos/page-one',
-  ));
+  assert.deepEqual(body.metricContainer.metricFilters, [{
+    id: 'page',
+    type: 'breakdown',
+    dimension: 'variables/page',
+    itemValue: '/demos/page-one',
+  }]);
+  assert.ok(body.metricContainer.metrics.every((metric) => (
+    metric.filters.length === 1 && metric.filters[0] === 'page'
+  )));
 });
 
 test('decodes day item IDs as Gregorian dates, not localized labels', () => {
