@@ -140,3 +140,32 @@ test('rejects partial, malformed, and unauthorized reports instead of showing fa
     (error) => error.message.includes('denied access') && !error.message.includes('synthetic-token'),
   );
 });
+
+test('shows bounded, sanitized Adobe API details for non-authentication errors', async () => {
+  const fetchImpl = async (url) => {
+    if (url.endsWith('/discovery/me')) {
+      return jsonResponse({
+        imsOrgs: [{
+          imsOrgId: 'synthetic@AdobeOrg',
+          companies: [{ globalCompanyId: 'synthetic-company' }],
+        }],
+      });
+    }
+    return jsonResponse({
+      message: 'Invalid report dimension. Authorization: Bearer abc123 client_secret=hidden',
+    }, 400);
+  };
+  await assert.rejects(
+    fetchPageReport({
+      clientId: 'public-client-id',
+      accessToken: 'synthetic-token',
+      pageName: '/page',
+      fetchImpl,
+    }),
+    (error) => error.message.includes('HTTP 400: Invalid report dimension.')
+      && error.message.includes('Bearer [redacted]')
+      && error.message.includes('client_secret=[redacted]')
+      && !error.message.includes('abc123')
+      && !error.message.includes('hidden'),
+  );
+});

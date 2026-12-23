@@ -132,7 +132,22 @@ export function parsePageReportResponse(response) {
   };
 }
 
-function ensureResponse(response, operation) {
+function errorDetail(payload) {
+  const message = [
+    payload?.message,
+    payload?.error_description,
+    typeof payload?.error === 'string' ? payload.error : '',
+  ].find((value) => typeof value === 'string' && value.trim());
+  if (!message) return '';
+  return message
+    .trim()
+    .replace(/\bBearer\s+\S+/gi, 'Bearer [redacted]')
+    .replace(/\b(access[_ -]?token|client[_ -]?secret|api[_ -]?key)\s*[:=]\s*\S+/gi, '$1=[redacted]')
+    .replace(/\s+/g, ' ')
+    .slice(0, 240);
+}
+
+function ensureResponse(response, operation, payload) {
   if (response.status === 206) {
     throw new Error('Adobe Analytics returned a partial report. Check report-suite, metric, and dimension permissions.');
   }
@@ -140,17 +155,21 @@ function ensureResponse(response, operation) {
     throw new Error('Adobe Analytics denied access. Verify the client, IMS user token, organization, and Analytics product profile.');
   }
   if (!response.ok) {
-    throw new Error(`Adobe Analytics ${operation} failed with HTTP ${response.status}.`);
+    const detail = errorDetail(payload);
+    throw new Error(`Adobe Analytics ${operation} failed with HTTP ${response.status}${detail ? `: ${detail}` : '.'}`);
   }
 }
 
 async function readJson(response, operation) {
-  ensureResponse(response, operation);
+  let payload;
   try {
-    return await response.json();
+    payload = await response.json();
   } catch {
+    ensureResponse(response, operation);
     throw new Error(`Adobe Analytics ${operation} returned invalid JSON.`);
   }
+  ensureResponse(response, operation, payload);
+  return payload;
 }
 
 function discoveryHeaders(clientId, accessToken) {
