@@ -8,7 +8,7 @@ export const METRICS = Object.freeze([
   Object.freeze({ columnId: 'visitors', id: 'metrics/visitors', label: 'Unique visitors' }),
 ]);
 
-const PAGE_NAME_DIMENSION = 'variables/pageName';
+const PAGE_NAME_DIMENSION = 'variables/page';
 const DAY_DIMENSION = 'variables/daterangeday';
 
 export function resolvePageName(authoredPath, pageNameMap = {}) {

@@ -45,7 +45,7 @@ test('builds a report-suite-scoped 30-day daily request with an exact pageName b
     'metrics/visitors',
   ]);
   assert.ok(body.metricContainer.metricFilters.every(
-    (filter) => filter.dimension === 'variables/pageName' && filter.itemValue === '/demos/page-one',
+    (filter) => filter.dimension === 'variables/page' && filter.itemValue === '/demos/page-one',
   ));
 });
 
