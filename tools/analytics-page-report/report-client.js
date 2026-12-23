@@ -139,8 +139,16 @@ function errorDetail(payload) {
     payload?.message,
     typeof payload?.error === 'string' ? payload.error : '',
   ].find((value) => typeof value === 'string' && value.trim());
-  if (!message) return '';
-  const code = typeof payload?.errorCode === 'string' ? payload.errorCode.trim() : '';
+  const rawCode = payload?.errorCode;
+  const code = typeof rawCode === 'string' && /^[\w.-]{1,80}$/.test(rawCode.trim())
+    ? rawCode.trim()
+    : '';
+  if (!message) {
+    const fields = payload && typeof payload === 'object'
+      ? Object.keys(payload).slice(0, 8).join(', ')
+      : '';
+    return [code, fields ? `response fields: ${fields}` : ''].filter(Boolean).join('; ');
+  }
   const detail = message
     .trim()
     .replace(/\bBearer\s+\S+/gi, 'Bearer [redacted]')
@@ -168,7 +176,13 @@ async function readJson(response, operation) {
   try {
     payload = await response.json();
   } catch {
-    ensureResponse(response, operation);
+    const contentType = response.headers?.get?.('content-type')?.split(';', 1)[0].trim();
+    const safeContentType = contentType && /^[\w.+-]+\/[\w.+-]+$/.test(contentType)
+      ? contentType
+      : '';
+    ensureResponse(response, operation, {
+      message: `Response body was not valid JSON${safeContentType ? ` (${safeContentType})` : ''}`,
+    });
     throw new Error(`Adobe Analytics ${operation} returned invalid JSON.`);
   }
   ensureResponse(response, operation, payload);

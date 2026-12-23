@@ -200,3 +200,35 @@ test('reads Adobe Analytics camelCase error details without exposing credential 
       && !error.message.includes('hidden'),
   );
 });
+
+test('identifies unrecognized JSON error fields and non-JSON error responses safely', async () => {
+  const discoveryResponse = () => jsonResponse({
+        imsOrgs: [{
+          imsOrgId: 'synthetic@AdobeOrg',
+          companies: [{ globalCompanyId: 'synthetic-company' }],
+        }],
+      });
+  const request = (fetchImpl) => fetchPageReport({
+    clientId: 'public-client-id',
+    accessToken: 'synthetic-token',
+    pageName: '/page',
+    fetchImpl,
+  });
+  await assert.rejects(
+    request(async (url) => (url.endsWith('/discovery/me')
+      ? discoveryResponse()
+      : jsonResponse({ errorId: 'synthetic-error-id' }, 400))),
+    /HTTP 400: response fields: errorId/,
+  );
+  await assert.rejects(
+    request(async (url) => (url.endsWith('/discovery/me')
+      ? discoveryResponse()
+      : {
+        ok: false,
+        status: 400,
+        headers: { get: () => 'text/html; charset=utf-8' },
+        json: async () => { throw new SyntaxError('unexpected token'); },
+      })),
+    /HTTP 400: Response body was not valid JSON \(text\/html\)/,
+  );
+});
